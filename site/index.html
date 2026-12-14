@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earth's Server · Subscriber Planet</title>
+<meta name="description" content="Every subscriber to Earth's Server spawns one animal from the videos on this voxel planet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Earth's Server">
+<meta property="og:title" content="Earth's Server · Subscriber Planet">
+<meta property="og:description" content="Every subscriber spawns one animal from the videos on this voxel planet. Subscribe to add yours.">
+<meta property="og:url" content="https://earthsserver.com/">
+<meta property="og:image" content="https://earthsserver.com/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://earthsserver.com/">
+<style>
+  :root { --dark: #262b36; --track: #3a4150; --green: #5fd068; --red: #e5484d; --yellow: #ffd23f; --blue: #4aa8ff; --purple: #a779e9; --letter: #fff6e6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c1020; color: var(--letter); font-family: "Segoe UI Black", "Arial Black", "Helvetica Neue", system-ui, sans-serif; }
+  #app canvas { display: block; }
+  .panel { position: absolute; background: rgba(38, 43, 54, 0.92); border: 3px solid #12151c; box-shadow: 0 4px 0 #12151c, inset 0 2px 0 rgba(255,255,255,0.08); border-radius: 6px; }
+  button { font: inherit; cursor: pointer; }
+  #hud { top: 16px; left: 16px; padding: 14px 18px 16px; width: 330px; }
+  #hud .logo { font-size: 13px; letter-spacing: 3px; color: var(--yellow); }
+  #hud .t { font-size: 26px; letter-spacing: 1px; line-height: 1.05; margin: 2px 0 10px; }
+  #hud .lbl { font-size: 11px; letter-spacing: 2px; color: #aab3c5; display: flex; align-items: center; gap: 8px; }
+  #hud .dot { width: 10px; height: 10px; background: var(--green); box-shadow: 0 0 8px var(--green); border-radius: 2px; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: 0.35; } }
+  #pop { font-size: 54px; letter-spacing: 4px; color: var(--letter); font-variant-numeric: tabular-nums; text-shadow: 0 3px 0 #12151c; }
+  #hud .sub { font-size: 12px; color: #c9d1e0; margin-top: -2px; }
+  #shardrow { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  #shardrow button { background: var(--track); color: var(--letter); border: 2px solid #12151c; border-radius: 4px; width: 30px; height: 26px; }
+  #shardrow button:disabled { opacity: 0.3; cursor: default; }
+  #shard { font-size: 12px; letter-spacing: 1px; flex: 1; text-align: center; }
+  .bar { height: 12px; background: var(--track); border: 2px solid #12151c; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  #cap-fill { height: 100%; background: linear-gradient(var(--green), #4bb554); transition: width 0.6s; }
+  #cap-text { font-size: 11px; color: #aab3c5; margin-top: 4px; letter-spacing: 1px; }
+  #next-sub { font-size: 11px; color: var(--yellow); margin-top: 8px; letter-spacing: 0.5px; }
+  #rosterbox { top: 16px; right: 16px; width: 270px; padding: 12px 12px 10px; }
+  #rosterbox .h { display: flex; font-size: 11px; letter-spacing: 2px; color: #aab3c5; padding: 0 6px 6px; }
+  #rosterbox .h span:first-child { flex: 1; }
+  #rosterbox .h span { width: 58px; text-align: right; }
+  #rosterbox .h span:first-child { text-align: left; }
+  #roster .row { display: flex; align-items: center; width: 100%; background: none; border: 0; color: var(--letter); padding: 5px 6px; border-radius: 4px; font-size: 13px; text-align: left; }
+  #roster .row:hover { background: var(--track); }
+  #roster .sw { width: 12px; height: 12px; border: 2px solid #12151c; margin-right: 8px; border-radius: 2px; }
+  #roster .nm { flex: 1; }
+  #roster .ct, #roster .tt { width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+  #roster .tt { color: #aab3c5; }
+  #log { position: absolute; left: 16px; bottom: 86px; width: 430px; font-family: Consolas, "Courier New", monospace; font-size: 13px; text-shadow: 0 1px 2px #000; }
+  #log div { background: rgba(12, 16, 32, 0.55); padding: 3px 8px; margin-top: 3px; border-radius: 3px; }
+  #log i { color: var(--yellow); font-style: normal; }
+  #log b { color: var(--green); }
+  #sub { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--red); color: #fff; text-decoration: none; padding: 14px 26px; border: 3px solid #12151c; border-radius: 6px; box-shadow: 0 5px 0 #8f2226; font-size: 17px; letter-spacing: 1px; white-space: nowrap; }
+  #sub:hover { transform: translateX(-50%) translateY(2px); box-shadow: 0 3px 0 #8f2226; }
+  #sub small { display: block; font-size: 10px; letter-spacing: 2px; opacity: 0.85; text-align: center; }
+  #toasts { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast { background: var(--dark); border: 3px solid #12151c; border-left: 8px solid var(--green); padding: 9px 16px; border-radius: 5px; font-size: 15px; letter-spacing: 1px; text-align: center; animation: pop 0.35s cubic-bezier(.2,1.6,.4,1); transition: opacity .5s, transform .5s; }
+  .toast span { font-size: 12px; color: var(--yellow); letter-spacing: 0.5px; }
+  .toast.gold { border-left-color: var(--yellow); } .toast.blue { border-left-color: var(--blue); } .toast.red { border-left-color: var(--red); }
+  .toast.gone { opacity: 0; transform: translateY(-12px); }
+  @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+  #card { display: none; right: 16px; bottom: 20px; width: 300px; padding: 14px 16px; }
+  #card .x { position: absolute; right: 8px; top: 6px; background: none; border: 0; color: #aab3c5; font-size: 22px; }
+  #card .pl { font-size: 11px; letter-spacing: 3px; color: var(--yellow); }
+  #card .sp { font-size: 24px; margin: 2px 0 4px; }
+  #card .meta { font-family: system-ui, sans-serif; font-weight: 600; font-size: 12px; color: #c9d1e0; }
+  #card .stats { margin: 10px 0 6px; }
+  #card .st { display: flex; align-items: center; gap: 8px; font-size: 11px; margin: 3px 0; }
+  #card .st span { width: 30px; color: #aab3c5; } #card .st em { width: 28px; text-align: right; font-style: normal; }
+  #card .st i { flex: 1; height: 9px; background: var(--track); border: 2px solid #12151c; border-radius: 2px; overflow: hidden; }
+  #card .st i b { display: block; height: 100%; background: var(--green); }
+  #card .stars { color: var(--yellow); font-size: 18px; letter-spacing: 2px; }
+  #card .line { font-family: system-ui, sans-serif; font-weight: 600; font-size: 13px; color: #e6e9f0; margin: 6px 0 12px; line-height: 1.35; }
+  #card .watch { display: block; text-align: center; background: var(--blue); color: #fff; text-decoration: none; padding: 9px; border: 3px solid #12151c; border-radius: 5px; box-shadow: 0 3px 0 #2c6fb0; font-size: 13px; letter-spacing: 1px; }
+  #empty { display: none; position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%); font-size: 22px; text-align: center; text-shadow: 0 3px 0 #000; pointer-events: none; }
+  #dev { position: absolute; right: 16px; top: 380px; width: 270px; padding: 10px; background: rgba(12, 16, 32, 0.8); border: 2px dashed #a779e9; border-radius: 6px; font-family: system-ui, sans-serif; font-weight: 700; font-size: 12px; }
+  #dev .dt { color: var(--purple); letter-spacing: 1px; margin-bottom: 6px; font-size: 11px; }
+  #dev .dr { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+  #dev button { background: var(--track); color: var(--letter); border: 1px solid #12151c; border-radius: 3px; padding: 4px 7px; font-size: 12px; }
+  #dev input { width: 90px; background: #12151c; color: var(--letter); border: 1px solid #555; border-radius: 3px; padding: 3px 6px; font: inherit; }
+  #loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #0c1020; font-size: 20px; letter-spacing: 3px; z-index: 9; }
+  #fps { position: absolute; left: 50%; transform: translateX(-50%); top: 10px; padding: 6px 10px; background: rgba(8, 10, 20, 0.82); border: 2px solid #3ddc84; border-radius: 6px; font: 700 12px/1.35 ui-monospace, Consolas, monospace; color: #d8ffe6; white-space: pre; z-index: 20; pointer-events: auto; }
+  #fps .big { font-size: 20px; color: #3ddc84; } #fps .bad { color: #ff6b6b; } #fps .ok { color: #ffd23f; }
+  #fps button { margin: 4px 4px 0 0; background: #1d2333; color: #d8ffe6; border: 1px solid #3ddc84; border-radius: 3px; padding: 2px 6px; font: inherit; cursor: pointer; }
+  body.still #fps { display: none; }
+  body.still #dev, body.still #log { display: none; }
+  @media (max-width: 760px) { #rosterbox, #dev, #log { display: none; } #hud { width: auto; right: 16px; } #pop { font-size: 40px; } #card { left: 16px; right: 16px; width: auto; bottom: 90px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="loading">CONNECTING TO SERVER…</div>
+<div id="hud" class="panel">
+  <div class="logo">EARTH'S SERVER</div>
+  <div class="t">SUBSCRIBER PLANET</div>
+  <div class="lbl"><span class="dot"></span>SERVER POPULATION</div>
+  <div id="pop">0000</div>
+  <div class="sub">1 subscriber = 1 animal from the videos</div>
+  <div id="shardrow"><button id="prev" title="Previous shard">◀</button><div id="shard">SHARD 1</div><button id="next" title="Next shard">▶</button></div>
+  <div class="bar"><div id="cap-fill"></div></div>
+  <div id="cap-text"></div>
+  <div id="next-sub"></div>
+</div>
+<div id="rosterbox" class="panel">
+  <div class="h"><span>ANIMAL</span><span>SHARD</span><span>SERVER</span></div>
+  <div id="roster"></div>
+</div>
+<div id="dev"></div>
+<div id="fps" style="display:none"></div>
+<div id="log"></div>
+<div id="toasts"></div>
+<div id="card" class="panel"></div>
+<div id="empty">SERVER EMPTY<br><small>Be Player #0001.</small></div>
+<a id="sub" href="#" target="_blank" rel="noopener">SUBSCRIBE TO SPAWN AN ANIMAL<small>YOUR ANIMAL DROPS IN ON THE NEXT UPDATE</small></a>
+<script src="config.js"></script>
+<script src="animals.js"></script>
+<script src="planet.bundle.js"></script>
+</body>
+</html>
