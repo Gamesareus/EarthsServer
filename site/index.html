@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c1020">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <title>Earth's Server · Subscriber Planet</title>
 <meta name="description" content="Every subscriber to Earth's Server spawns one animal from the videos on this voxel planet.">
 <meta property="og:type" content="website">
@@ -87,7 +92,43 @@
   #fps button { margin: 4px 4px 0 0; background: #1d2333; color: #d8ffe6; border: 1px solid #3ddc84; border-radius: 3px; padding: 2px 6px; font: inherit; cursor: pointer; }
   body.still #fps { display: none; }
   body.still #dev, body.still #log { display: none; }
-  @media (max-width: 760px) { #rosterbox, #dev, #log { display: none; } #hud { width: auto; right: 16px; } #pop { font-size: 40px; } #card { left: 16px; right: 16px; width: auto; bottom: 90px; } }
+  #rostertoggle { display: none; }
+  #app canvas { touch-action: none; }
+  /* phones: compact HUD on top, full-width subscribe button, roster and player card as sheets above it */
+  @media (max-width: 760px), (max-height: 520px) {
+    #dev, #log { display: none; }
+    #hud { top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; padding: 8px 12px 10px; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+    #hud .logo { grid-column: 1 / 3; font-size: 11px; letter-spacing: 2px; }
+    #hud .t { grid-column: 1 / 3; font-size: 17px; margin: 0 0 4px; }
+    #hud .lbl { grid-column: 1 / 3; font-size: 9px; }
+    #pop { font-size: 34px; letter-spacing: 2px; grid-row: span 2; }
+    #hud .sub { font-size: 11px; margin: 0; }
+    #shardrow { margin-top: 2px; } #shardrow button { width: 34px; height: 30px; }
+    .bar, #cap-text, #next-sub { grid-column: 1 / 3; }
+    #cap-text { font-size: 10px; } #next-sub { font-size: 10px; margin-top: 4px; }
+    #sub { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); transform: none; white-space: normal; text-align: center; font-size: 15px; padding: 11px 12px; }
+    #sub:hover { transform: none; }
+    #rostertoggle { display: block; position: absolute; left: 8px; bottom: calc(82px + env(safe-area-inset-bottom)); background: var(--dark); color: var(--letter); border: 3px solid #12151c; border-radius: 6px; box-shadow: 0 3px 0 #12151c; padding: 8px 12px; font-size: 13px; letter-spacing: 1px; }
+    #rosterbox { display: none; top: auto; left: 8px; right: 8px; width: auto; bottom: calc(128px + env(safe-area-inset-bottom)); max-height: 46vh; overflow-y: auto; }
+    body.roster-open #rosterbox { display: block; }
+    body.card-open #rostertoggle, body.card-open #rosterbox { display: none; }
+    #roster .row { padding: 8px 6px; font-size: 14px; }
+    #card { left: 8px; right: 8px; width: auto; bottom: calc(82px + env(safe-area-inset-bottom)); max-height: 52vh; overflow-y: auto; }
+    #card .x { font-size: 28px; padding: 4px 8px; }
+    #toasts { top: auto; bottom: calc(132px + env(safe-area-inset-bottom)); width: calc(100% - 16px); }
+    .toast { font-size: 13px; padding: 7px 12px; }
+    #empty { font-size: 18px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #hud { right: auto; width: 300px; } #hud .t, #hud .lbl, #next-sub { display: none; }
+    #sub { left: auto; right: 8px; width: 300px; }
+    #card { left: auto; right: 8px; width: 300px; top: 8px; bottom: calc(76px + env(safe-area-inset-bottom)); max-height: none; }
+    #rosterbox { bottom: 8px; left: 8px; right: auto; width: 300px; top: 150px; max-height: none; }
+    #rostertoggle { bottom: calc(8px + env(safe-area-inset-bottom)); }
+    #rosterbox { top: 112px; bottom: calc(56px + env(safe-area-inset-bottom)); }
+    #sub { font-size: 13px; padding: 9px 10px; } #sub small { display: none; }
+    #card { bottom: calc(56px + env(safe-area-inset-bottom)); }
+  }
 </style>
 </head>
 <body>
@@ -113,10 +154,20 @@
 <div id="log"></div>
 <div id="toasts"></div>
 <div id="card" class="panel"></div>
+<button id="rostertoggle">🐾 ANIMALS</button>
 <div id="empty">SERVER EMPTY<br><small>Be Player #0001.</small></div>
 <a id="sub" href="#" target="_blank" rel="noopener">SUBSCRIBE TO SPAWN AN ANIMAL<small>YOUR ANIMAL DROPS IN ON THE NEXT UPDATE</small></a>
 <script src="config.js"></script>
 <script src="animals.js"></script>
 <script src="planet.bundle.js"></script>
+<script>
+  // phones: the roster opens as a sheet; picking an animal (or opening a player card) closes it
+  (function () {
+    var b = document.body, t = document.getElementById('rostertoggle');
+    t.onclick = function () { b.classList.toggle('roster-open'); };
+    document.getElementById('roster').addEventListener('click', function () { b.classList.remove('roster-open'); });
+    new MutationObserver(function () { var open = document.getElementById('card').style.display === 'block'; b.classList.toggle('card-open', open); if (open) b.classList.remove('roster-open'); }).observe(document.getElementById('card'), { attributes: true });
+  })();
+</script>
 </body>
 </html>

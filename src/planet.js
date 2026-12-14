@@ -382,8 +382,10 @@ function waterMat() {
 // ================================================================ scene
 const app = document.getElementById('app');
 // high-performance: on laptops with two GPUs this asks the browser for the strong one (the RTX, not the built-in Intel)
+// phones and tablets: fewer pixels, a smaller shadow map and earlier half detail (they are small screens held close)
+const MOBILE = window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: new URLSearchParams(location.search).has('still') });
-renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio));
+renderer.setPixelRatio(Math.min(MOBILE ? 1.25 : 1.5, window.devicePixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -406,7 +408,7 @@ controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan
 }
 scene.add(new THREE.HemisphereLight('#cfe6ff', '#4a3a2a', 0.85));
 const sun = new THREE.DirectionalLight('#fff1dc', 2.4);
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.35;
+sun.castShadow = true; sun.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.35;
 scene.add(sun, sun.target);
 const rim = new THREE.DirectionalLight('#8ab8ff', 0.6); scene.add(rim);
 
@@ -581,7 +583,7 @@ function stepPuffs(dt) {
 // every frame: move the animals, then put the ones facing the camera into the instanced meshes
 const camLocal = new THREE.Vector3(), camP = new THREE.Vector3(), tgtP = new THREE.Vector3(), invQ = new THREE.Quaternion(), EM = new THREE.Matrix4(), _c = new THREE.Vector3();
 // level of detail: past this distance a half-detail cube (2 x CUBE) is under LOD_PX pixels tall, so nobody can tell
-const LOD_PX = 4;
+const LOD_PX = MOBILE ? 6 : 4;
 const loDistance = () => 2 * CUBE * renderer.getDrawingBufferSize(_c).y / (LOD_PX * 2 * Math.tan(camera.fov * Math.PI / 360));
 function stepAnimals(now, dt) {
   const B = state.built; if (!B) return;
@@ -682,13 +684,15 @@ function flyTo(up, focusH, size, under) {
 }
 // new spawn: turn the planet so it faces the camera (no zoom)
 function turnTo(dir) { const want = camera.position.clone().normalize().add(new THREE.Vector3(0, 0.2, 0)).normalize(); fly = { q0: world.quaternion.clone(), q1: new THREE.Quaternion().setFromUnitVectors(dir, want), c0: camera.position.clone(), c1: camera.position.clone(), g0: controls.target.clone(), g1: controls.target.clone(), t0: performance.now() / 1000 }; }
-function unfocus() { const R = state.built.R; fly = { q0: world.quaternion.clone(), q1: world.quaternion.clone(), c0: camera.position.clone(), c1: camera.position.clone().sub(controls.target).setY(R * 1.4).normalize().multiplyScalar(R * 4.4), g0: controls.target.clone(), g1: new THREE.Vector3(), t0: performance.now() / 1000, done: () => { controls.minDistance = R * 1.35; } }; }
+function unfocus() { const R = state.built.R; fly = { q0: world.quaternion.clone(), q1: world.quaternion.clone(), c0: camera.position.clone(), c1: camera.position.clone().sub(controls.target).setY(R * 1.4).normalize().multiplyScalar(R * 4.4 * fitK()), g0: controls.target.clone(), g1: new THREE.Vector3(), t0: performance.now() / 1000, done: () => { controls.minDistance = R * 1.35; } }; }
 
 // picking: rays against each animal's bounding sphere, ignoring the far side of the planet
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
 renderer.domElement.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+let touchK = 1;
 renderer.domElement.addEventListener('pointerup', (e) => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  touchK = e.pointerType === 'touch' ? 1.8 : 1;     // fingers are less exact than a mouse: easier taps
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > (e.pointerType === 'touch' ? 14 : 5)) return;
   ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
   const moon = ray.intersectObjects(moonGroup.children)[0]; if (moon) { gotoShard(moon.object.userData.shard); return; }
   const lr = ray.ray.clone().applyMatrix4(world.matrixWorld.clone().invert());
@@ -696,7 +700,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   let best = null, bt = 1e9; const c = new THREE.Vector3();
   for (const e of state.built.ents) {
     const p = e, G = speciesGeo[e.s]; c.copy(e.dir).multiplyScalar(e.h + G.height / 2);
-    const rr = Math.max(G.radius * 0.7, G.height / 2), oc = c.clone().sub(o), tc = oc.dot(d), dd = oc.lengthSq() - tc * tc;
+    const rr = Math.max(G.radius * 0.7, G.height / 2) * touchK, oc = c.clone().sub(o), tc = oc.dot(d), dd = oc.lengthSq() - tc * tc;
     if (dd < rr * rr && tc > 0 && tc < tPlanet + rr && tc < bt) { bt = tc; best = state.built.players.find((q) => q.g === p.g); }
   }
   if (best) select(best);
@@ -734,7 +738,9 @@ function setTotal(n, animate = true) {
   if (state.selected && state.selected.g > n) { state.selected = null; state.selectedEnt = null; $('card').style.display = 'none'; pin.visible = false; }
 }
 function gotoShard(s) { const nShards = Math.max(1, Math.ceil(state.total / CAP)); s = Math.max(0, Math.min(nShards - 1, s)); state.follow = s === nShards - 1; state.shard = s; state.built = state.built && { ...state.built, shard: -1 }; const keep = state.total; state.total = -1; setTotal(keep, false); }
-function frameCamera(snap) { const R = state.built.R; controls.minDistance = R * 1.35; controls.maxDistance = R * 7; if (snap || camera.position.length() < 1) camera.position.set(R * 2.0, R * 1.45, R * 3.6); else camera.position.setLength(Math.max(camera.position.length(), R * 3.2)); controls.target.set(0, 0, 0); controls.update(); }
+// tall (portrait) screens see less sideways, so the camera stands further back to fit the whole planet
+const fitK = () => Math.max(1, 1.1 / camera.aspect);
+function frameCamera(snap) { const R = state.built.R, k = fitK(); controls.minDistance = R * 1.35; controls.maxDistance = R * 7 * k; if (snap || camera.position.length() < 1) camera.position.set(R * 2.0, R * 1.45, R * 3.6).multiplyScalar(k); else camera.position.setLength(Math.max(camera.position.length(), R * 3.2 * k)); controls.target.set(0, 0, 0); controls.update(); }
 
 async function readCount() {
   try {
@@ -863,6 +869,6 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); if (state.built && !state.selectedEnt) controls.maxDistance = state.built.R * 7 * fitK(); });
 window.PLANET = { setTotal, gotoShard, state, select, camera, controls, world };
 
