@@ -11,30 +11,32 @@ const CFG = Object.assign({
   source: 'demo', demoCount: 37, countUrl: 'count.json', apiKey: '', refreshSeconds: 300,
   shardCapacity: 153, devPanel: true,
 }, window.PLANET_CONFIG || {});
-const CUBE = 0.25;              // one animal cube in planet units (a planet cube is 1): the animals are game pieces on the map
+const CUBE = 0.055;             // one animal cube in planet units (a planet cube is 1)
+const PROP_CUBE = 0.12;         // scenery cube (trees stay readable from orbit)
+              // one animal cube in planet units (a planet cube is 1): the animals are game pieces on the map
 const CAP = CFG.shardCapacity;  // animals per planet ("shard"); the next subscriber after that spins up a new shard
 
 // ================================================================ the cast: what each episode animal is, where it lives
 // medium: land (walks on dry ground), under (walks on the bottom, under the water), float (swims at the surface)
 // speed in planet units a second; float: the waterline ('model' = the episode's own, y = 0 in the hero's cells, or a share of the height)
 const SPECIES = {
-  'honey-badger': { ep: 1, biome: 'savanna', medium: 'land', speed: 1.3, cls: 'Tank (berserk)', stats: [90, 55, 80, 35, 78, 100], stars: 4, video: 'https://youtu.be/lc4DkfKEfJM',
+  'honey-badger': { ep: 1, biome: 'savanna', zone: 'African savanna', home: [[-6, 30, 26], [22, 78, 9]], medium: 'land', speed: 1.3, cls: 'Tank (berserk)', stats: [90, 55, 80, 35, 78, 100], stars: 4, video: 'https://youtu.be/lc4DkfKEfJM',
     line: 'Luck stat: 100. Fear stat: not found.' },
-  axolotl: { ep: 2, biome: 'lake', medium: 'under', speed: 0.45, cls: 'Regen Tank', stats: [85, 15, 20, 55, 35, 5], stars: 4,
+  axolotl: { ep: 2, biome: 'lake', zone: 'Xochimilco canals, Mexico City', home: [[19.3, -99.1, 2.6]], medium: 'under', speed: 0.45, cls: 'Regen Tank', stats: [85, 15, 20, 55, 35, 5], stars: 4,
     line: 'Regrows lost legs. Lives in a lake, technically never finishes the tutorial (stays larval for life).' },
-  opossum: { ep: 3, biome: 'woodland', medium: 'land', speed: 0.9, cls: 'Speedrunner', stats: [55, 20, 30, 40, 40, 20], stars: 3, video: 'https://youtu.be/uUDqYxwFtkc',
+  opossum: { ep: 3, biome: 'woodland', zone: 'Eastern North American woodland', home: [[38, -84, 13]], medium: 'land', speed: 0.9, cls: 'Speedrunner', stats: [55, 20, 30, 40, 40, 20], stars: 3, video: 'https://youtu.be/uUDqYxwFtkc',
     line: 'Plays dead when threatened. The server has marked it AFK.' },
-  'mantis-shrimp': { ep: 4, biome: 'reef', medium: 'under', speed: 0.6, cls: 'Glass Cannon', stats: [40, 35, 85, 45, 55, 35], stars: 4, video: 'https://youtu.be/9bQOrUYeUoY',
+  'mantis-shrimp': { ep: 4, biome: 'reef', zone: 'Indo-Pacific reef', home: [[-3, 122, 26], [-17, 148, 9]], medium: 'under', speed: 0.6, cls: 'Glass Cannon', stats: [40, 35, 85, 45, 55, 35], stars: 4, video: 'https://youtu.be/9bQOrUYeUoY',
     line: 'One of the fastest strikes in the animal kingdom. Please do not tap the glass.' },
-  shoebill: { ep: 5, biome: 'swamp', medium: 'land', speed: 0.45, idle: 2.5, cls: 'AFK Ambusher', stats: [70, 30, 60, 75, 40, 25], stars: 4, video: 'https://youtu.be/MbHXIi_VQDY',
+  shoebill: { ep: 5, biome: 'swamp', zone: 'East African papyrus swamp', home: [[7.5, 30.8, 5], [-11.1, 29.9, 3.5], [1, 33, 3], [-1.5, 31.6, 2.5]], medium: 'land', speed: 0.45, idle: 2.5, cls: 'AFK Ambusher', stats: [70, 30, 60, 75, 40, 25], stars: 4, video: 'https://youtu.be/MbHXIi_VQDY',
     line: 'Can stand still for a very long time. This is not lag.' },
-  'sea-otter': { ep: 6, biome: 'kelp', medium: 'float', float: 'model', speed: 0.6, cls: 'Crafter', stats: [50, 40, 25, 30, 75, 30], stars: 4, video: 'https://youtu.be/vTj5pSLZkew',
+  'sea-otter': { ep: 6, biome: 'kelp', zone: 'North Pacific kelp coast', home: [[52, -132, 14], [55, -162, 11], [50, 158, 11], [37, -123, 6]], medium: 'float', float: 'model', speed: 0.6, cls: 'Crafter', stats: [50, 40, 25, 30, 75, 30], stars: 4, video: 'https://youtu.be/vTj5pSLZkew',
     line: 'Uses rocks as tools. Wraps up in kelp so it does not drift off the server.' },
-  cassowary: { ep: 7, biome: 'rainforest', medium: 'land', speed: 1.4, cls: 'Gardener / Bruiser', stats: [80, 70, 80, 55, 45, 35], stars: 4, video: 'https://youtu.be/2tWoJUwjotg',
+  cassowary: { ep: 7, biome: 'rainforest', zone: 'Queensland and New Guinea rainforest', home: [[-17, 145.6, 3.5], [-5.5, 142, 7.5]], medium: 'land', speed: 1.4, cls: 'Gardener / Bruiser', stats: [80, 70, 80, 55, 45, 35], stars: 4, video: 'https://youtu.be/2tWoJUwjotg',
     line: 'Plants the rainforest by spreading fruit seeds. Also has a dagger-like claw. Respect the gardener.' },
-  wombat: { ep: 8, biome: 'eucalypt', medium: 'land', speed: 0.8, cls: 'Tank / Excavator', stats: [85, 45, 40, 55, 40, 45], stars: 4,
+  wombat: { ep: 8, biome: 'eucalypt', zone: 'South-eastern Australian eucalypt forest', home: [[-35, 147, 8], [-42, 146.6, 2.5]], medium: 'land', speed: 0.8, cls: 'Tank / Excavator', stats: [85, 45, 40, 55, 40, 45], stars: 4,
     line: 'Produces cube-shaped poop. Not a rendering bug.' },
-  platypus: { ep: 9, biome: 'creek', medium: 'float', float: 0.3, speed: 0.8, cls: 'Unclassifiable', stats: [35, 40, 50, 60, 40, 50], stars: 5,
+  platypus: { ep: 9, biome: 'creek', zone: 'Eastern Australian creeks', home: [[-30.5, 151.3, 5.5], [-34.5, 149.5, 4], [-37, 146.5, 3], [-42, 146.6, 2.2]], medium: 'float', float: 0.3, speed: 0.8, cls: 'Unclassifiable', stats: [35, 40, 50, 60, 40, 50], stars: 5,
     line: 'Reported as a hoax in 1799. Still not a bug.' },
 };
 const STAT_NAMES = ['HP', 'SPD', 'DMG', 'STL', 'INT', 'LCK'];
@@ -42,19 +44,33 @@ const ANIMALS = (window.ANIMALS || []).filter((a) => SPECIES[a.id]).sort((a, b) 
 const NS = ANIMALS.length;
 const swatch = ANIMALS.map((A) => { const n = new Array(A.colors.length).fill(0); for (let i = 3; i < A.cells.length; i += 4) n[A.cells[i]]++; return A.colors[n.indexOf(Math.max(...n))]; });
 
-// Biomes: each animal's real habitat. props on land, wet props on the bottom under the water; tall = how high the tallest prop reaches (camera clearance)
+// Biomes: the real Earth's (baked from map data into earth.js by tools/bake-earth.py).
+// props on land, wet props on the sea floor / lake bottom; tall = how high the tallest prop reaches (camera clearance);
+// ground / water: colour choices; animals' habitats are a biome plus home regions (see SPECIES).
 const BIOMES = {
-  savanna: { name: 'African savanna', props: [['acacia', 3], ['mound', 1], ['rock', 1]], density: 0.3, tall: 9 },
-  lake: { name: 'Xochimilco canals', props: [['reed', 1]], wet: [['weed', 1]], density: 0.35, tall: 5 },
-  woodland: { name: 'Eastern woodland', props: [['oak', 4], ['rock', 1]], density: 0.6, tall: 9 },
-  reef: { name: 'Indo-Pacific reef', props: [], wet: [['coral', 3], ['rock', 1]], density: 0.5, tall: 1 },
-  swamp: { name: 'Papyrus swamp', props: [['papyrus', 1]], wet: [['papyrus', 1]], density: 0.7, tall: 7 },
-  kelp: { name: 'North Pacific kelp coast', props: [], wet: [['kelp', 1], ['rock', 1]], density: 0.45, tall: 1 },
-  rainforest: { name: 'Tropical rainforest', props: [['jungle', 3], ['fern', 2]], density: 0.95, tall: 14 },
-  eucalypt: { name: 'Eucalypt forest', props: [['gum', 1]], density: 0.5, tall: 12 },
-  creek: { name: 'Eastern Australian creek', props: [['gum', 2], ['reed', 1]], wet: [['weed', 1]], density: 0.4, tall: 12 },
+  deep: { name: 'Deep ocean', props: [], density: 0, tall: 0, ground: ['#2b3346', '#252c3d', '#30394d'], water: ['#16336a', '#132e61', '#1a3a74'] },
+  ocean: { name: 'Open ocean', props: [], density: 0, tall: 0, ground: ['#4a4f5a', '#434852', '#525764'], water: ['#1f4f8f', '#1c4884', '#235698'] },
+  shelf: { name: 'Shallow sea', props: [], wet: [['rock', 1], ['weed', 1]], density: 0.08, tall: 0, ground: ['#b9a77c', '#ab9a70', '#c4b386'], water: ['#2c6aa8', '#28629d', '#3172b2'] },
+  reef: { name: 'Tropical reef', props: [], wet: [['coral', 3], ['rock', 1]], density: 0.5, tall: 1, ground: ['#e9d9a6', '#dccb93', '#f0dfb0'], water: ['#43b8d0', '#3aaac4', '#4fc3d6'], bright: ['#ff7b8a', '#ffa04a', '#b07ce0', '#ff9fc0'] },
+  kelp: { name: 'Kelp coast', props: [], wet: [['kelp', 1], ['rock', 1]], density: 0.45, tall: 1, ground: ['#5b6b5a', '#4f5f4e', '#6b6a5a'], water: ['#2f6f95', '#2a6488', '#357aa1'] },
+  ice: { name: 'Ice sheet', props: [], density: 0, tall: 0, ground: ['#eef4fa', '#e3ecf5', '#f7fbff', '#d8e6f2'] },
+  tundra: { name: 'Tundra', props: [['rock', 2], ['bush', 1]], density: 0.12, tall: 3, ground: ['#8d8f6c', '#9a9a76', '#7f8462', '#a8a582'] },
+  taiga: { name: 'Taiga (boreal forest)', props: [['pine', 5], ['rock', 1]], density: 0.7, tall: 12, ground: ['#4c6b3d', '#557446', '#466336'] },
+  woodland: { name: 'Temperate woodland', props: [['oak', 4], ['pine', 1], ['rock', 1]], density: 0.55, tall: 9, ground: ['#6fae4a', '#62a043', '#7bb854'] },
+  grassland: { name: 'Grassland', props: [['bush', 2], ['rock', 1], ['oak', 1]], density: 0.14, tall: 8, ground: ['#93b55a', '#88aa52', '#9fc064'] },
+  desert: { name: 'Desert', props: [['rock', 2], ['bush', 1]], density: 0.06, tall: 3, ground: ['#e6c98a', '#dcbd7c', '#efd596', '#d4b06e'] },
+  savanna: { name: 'Savanna', props: [['acacia', 3], ['mound', 1], ['rock', 1], ['bush', 1]], density: 0.3, tall: 9, ground: ['#d8b660', '#cfa94f', '#c29a45', '#ddbf6c'] },
+  rainforest: { name: 'Tropical rainforest', props: [['jungle', 3], ['fern', 2]], density: 0.95, tall: 14, ground: ['#3f7f3a', '#367334', '#4a8a3f', '#2f6a2e'] },
+  mountain: { name: 'High mountains', props: [['rock', 3], ['pine', 1]], density: 0.12, tall: 8, ground: ['#8a7f73', '#7b7166', '#968b7e', '#6e655b'] },
+  snow: { name: 'Snowy peaks', props: [['rock', 1]], density: 0.04, tall: 3, ground: ['#f4f7fb', '#e6edf5', '#ffffff'] },
+  eucalypt: { name: 'Eucalypt forest', props: [['gum', 1]], density: 0.5, tall: 12, ground: ['#a9a86a', '#9c9b60', '#b3b27a'] },
+  swamp: { name: 'Papyrus swamp', props: [['papyrus', 3], ['bush', 1]], wet: [['papyrus', 1]], density: 0.85, tall: 7, ground: ['#6f9a3c', '#7fa846', '#5f8a34'], water: ['#6f9a7a', '#679072', '#77a482'] },
+  lake: { name: 'Xochimilco canals', props: [['reed', 1]], wet: [['weed', 1]], density: 0.35, tall: 5, ground: ['#6d9b48', '#78a650', '#83b058'], water: ['#5fa38e', '#57977f', '#66ab95'] },
+  creek: { name: 'Eastern Australian creek', props: [['gum', 2], ['reed', 1]], wet: [['weed', 1]], density: 0.4, tall: 12, ground: ['#7aa851', '#6f9c49', '#86b35a'], water: ['#4b97b2', '#448aa3', '#529fba'] },
 };
-const BIOME_IDS = Object.keys(BIOMES);
+const EARTH = window.EARTH, BIOME_IDS = EARTH.biomes;     // biome ids in the map's order
+const b64 = (t) => { const bin = atob(t), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+const MAP_B = b64(EARTH.bio), MAP_L = new Int8Array(b64(EARTH.lvl).buffer);
 const SHARD_NAMES = ['Pangaea', 'Gondwana', 'Laurasia', 'Rodinia', 'Pannotia', 'Columbia', 'Kenorland', 'Vaalbara', 'Ur', 'Nuna'];
 const shardName = (s) => SHARD_NAMES[s % SHARD_NAMES.length] + (s >= SHARD_NAMES.length ? '-' + (Math.floor(s / SHARD_NAMES.length) + 1) : '');
 
@@ -89,7 +105,7 @@ function totalsUpTo(n) {
   for (let j = 0; j < n % NS; j++) t[last[j]]++;
   return t;
 }
-const radiusFor = (n) => Math.max(40, Math.ceil(Math.sqrt(Math.max(1, n) * 1400 / (4 * Math.PI)) / 12) * 12);   // grows in steps, not every subscriber
+const radiusFor = () => EARTH_R;   // the planet is the real Earth now: one fixed size
 
 // ================================================================ meshing: cubes -> one geometry with only the faces you can see
 const FACES = [
@@ -258,45 +274,39 @@ function propCells(kind, seed) {
   if (kind === 'kelp') { for (let k = 0; k < 4; k++) { const x = Math.round((r() - 0.5) * 6), z = Math.round((r() - 0.5) * 6), h = 18 + Math.floor(r() * 10); for (let y = -1; y < h; y++) { const sx = x + Math.round(Math.sin(y * 0.35 + k) * 1.2); put(sx, y, z, y % 3 ? '#6b6a2c' : '#5a5a24'); if (y % 4 === 2) put(sx + 1, y, z, '#8a8436'); } } }
   if (kind === 'coral') { const cols = [['#ff7b8a', '#e86574'], ['#ffa04a', '#e8893a'], ['#b07ce0', '#9a66cc'], ['#ff9fc0', '#ee86ab'], ['#f2e3b8', '#ddcc9c']][Math.floor(r() * 5)]; for (let k = 0; k < 6; k++) { let x = Math.round((r() - 0.5) * 5), z = Math.round((r() - 0.5) * 5); const h = 3 + Math.floor(r() * 6); for (let y = -1; y < h; y++) { put(x, y, z, pick(cols, hash(x, y, z))); if (y > 1 && r() > 0.6) x += r() > 0.5 ? 1 : -1; } } ell(0, 0, 0, 3, 1.5, 3, cols); }
   if (kind === 'weed') { for (let k = 0; k < 5; k++) { const x = Math.round((r() - 0.5) * 5), z = Math.round((r() - 0.5) * 5), h = 5 + Math.floor(r() * 8); for (let y = -1; y < h; y++) put(x + Math.round(Math.sin(y * 0.5 + k) * 0.8), y, z, y % 2 ? '#5f8f3a' : '#4f7f31'); } }
+  if (kind === 'pine') { const h = 14 + Math.floor(r() * 6); trunk(h, 2, ['#5e4632', '#4f3a29']); for (let y = 4; y < h + 4; y++) { const w = Math.max(0.6, (h + 4 - y) / (h) * 5.2) * (y % 3 === 0 ? 0.8 : 1); for (let x = -6; x <= 7; x++) for (let z = -6; z <= 7; z++) if ((x - 0.5) ** 2 + (z - 0.5) ** 2 <= w * w) put(x, y, z, pick(['#2f5a3a', '#284f33', '#376641'], hash(x, y, z))); } }
+  if (kind === 'bush') { for (let k = 0; k < 3; k++) ell((r() - 0.5) * 4, 1.2 + r(), (r() - 0.5) * 4, 2.2 + r(), 1.6, 2.2 + r(), ['#8c8a4a', '#7d7b40', '#99975a']); }
   return cells;
 }
 
 
 // ================================================================ the planet surface for one shard
-// Water: the sea line is R - 0.5 (top of the water cubes); a water biome's bottom sits lvl cells below R.
-const DEPTH = { reef: -8, kelp: -7, lake: -6, swamp: -2, creek: -3 };
+// The planet is the real Earth: biome and height per direction come from the baked map (earth.js).
+// lvl: cells above R (sea floor: below). Water sits on top of a water biome up to its water line wl (sea: 0; lakes and creeks: their own height).
+const EARTH_R = 128;
+const toDir = (lat, lon) => { const la = lat * Math.PI / 180, lo = lon * Math.PI / 180; return new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo)); };
 function makeWorld(shard, R) {
-  const r = rngOf(shard * 7919 + 1);
-  // nine habitat centres spread evenly (Fibonacci sphere) and turned at random per shard
-  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6.3, r() * 6.3, r() * 6.3));
-  const centers = BIOME_IDS.map((_, i) => { const y = 1 - (i + 0.5) / BIOME_IDS.length * 2, rr = Math.sqrt(1 - y * y), a = i * 2.39996; return new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr).applyQuaternion(q); });
-  const off = [r() * 50, r() * 50, r() * 50];
-  const biomeAt = (x, y, z) => {           // x, y, z: unit direction
-    const wx = x + (fbm(x * 1.7 + off[0], y * 1.7, z * 1.7) - 0.5) * 0.7, wy = y + (fbm(x * 1.7, y * 1.7 + off[1], z * 1.7) - 0.5) * 0.7, wz = z + (fbm(x * 1.7, y * 1.7, z * 1.7 + off[2]) - 0.5) * 0.7;
-    let best = 0, bd = -9; for (let i = 0; i < centers.length; i++) { const c = centers[i], d = c.x * wx + c.y * wy + c.z * wz; if (d > bd) { bd = d; best = i; } }
-    return best;
-  };
-  // surface at a direction: { b, lvl (cells above R; water: the bottom), col (ground colour), water, wcol (water colour) }
-  // features are fixed to the direction (x 90), so the map keeps its shape as the planet grows
+  const W = EARTH.w, H = EARTH.h;
+  const cellAt = (x, y, z) => { const lat = Math.asin(Math.max(-1, Math.min(1, y))), lon = Math.atan2(-z, x); const i = Math.min(W - 1, Math.floor((lon + Math.PI) / (2 * Math.PI) * W)), j = Math.min(H - 1, Math.floor((Math.PI / 2 - lat) / Math.PI * H)); return j * W + i; };
+  const biomeAt = (x, y, z) => MAP_B[cellAt(x, y, z)];
+  // surface at a direction: { b, lvl, col (ground colour), water, wcol (water colour), wl (water line) }
   const surf = (x, y, z) => {
-    const b = biomeAt(x, y, z), id = BIOME_IDS[b], px = x * 90, py = y * 90, pz = z * 90, n = fbm(px * 0.06 + off[0], py * 0.06, pz * 0.06), h = hash(Math.round(x * R), Math.round(y * R), Math.round(z * R));
-    let lvl = 0, col, water = false, wcol = null;
+    const k = cellAt(x, y, z), b = MAP_B[k], id = BIOME_IDS[b], B = BIOMES[id], px = x * 90, py = y * 90, pz = z * 90, n = fbm(px * 0.06, py * 0.06, pz * 0.06), h = hash(Math.round(x * R), Math.round(y * R), Math.round(z * R));
+    let lvl = MAP_L[k], col = pick(B.ground, h), water = false, wcol = null, wl = 0;
     switch (id) {
-      case 'savanna': lvl = n > 0.64 ? 1 : 0; col = n < 0.33 ? '#b98a4c' : pick(['#d8b660', '#cfa94f', '#c29a45', '#ddbf6c'], h); break;
-      case 'lake': { const gx = ((Math.floor(px + pz * 0.3) % 11) + 11) % 11, gz = ((Math.floor(pz - px * 0.3) % 11) + 11) % 11; const land = gx < 6 && gz < 7 && n > 0.25;
-        if (land) col = gx === 2 ? '#8a6a48' : pick(['#6d9b48', '#78a650', '#83b058'], h); else { water = true; col = pick(['#6a5a3c', '#5f5035', '#74633f'], h); wcol = pick(['#5fa38e', '#57977f', '#66ab95'], h); } break; }
-      case 'woodland': lvl = n > 0.6 ? 1 : 0; col = n < 0.3 ? '#9a7a45' : pick(['#6fae4a', '#62a043', '#7bb854'], h); break;
-      case 'reef': water = true; col = n > 0.6 ? pick(['#ff7b8a', '#ffa04a', '#b07ce0', '#ff9fc0'], h) : pick(['#e9d9a6', '#dccb93', '#f0dfb0'], h); wcol = pick(['#43b8d0', '#3aaac4', '#4fc3d6'], h); break;
-      case 'swamp': { const land = n > 0.52; if (land) col = pick(['#6f9a3c', '#7fa846', '#5f8a34'], h); else { water = true; col = pick(['#4a3f2c', '#544733'], h); wcol = pick(['#55745a', '#4d6b4f', '#5c7c60'], h); } break; }
-      case 'kelp': water = true; col = pick(['#5b6b5a', '#4f5f4e', '#6b6a5a'], h); wcol = pick(['#2f6f95', '#2a6488', '#357aa1'], h); break;
-      case 'rainforest': lvl = n > 0.72 ? 2 : n > 0.52 ? 1 : 0; col = pick(['#3f7f3a', '#367334', '#4a8a3f', '#2f6a2e'], h); break;
-      case 'eucalypt': lvl = n > 0.62 ? 1 : 0; col = n < 0.32 ? pick(['#c4a877', '#b99c6c'], h) : pick(['#a9a86a', '#9c9b60', '#b3b27a'], h); break;
-      case 'creek': { const rv = Math.abs(fbm(px * 0.03 + 7, py * 0.03, pz * 0.03) - 0.5); if (rv < 0.045) { water = true; col = pick(['#8a7a5a', '#7a6c50'], h); wcol = pick(['#4b97b2', '#448aa3', '#529fba'], h); } else { lvl = n > 0.66 ? 1 : 0; col = rv < 0.06 ? '#c2a878' : pick(['#7aa851', '#6f9c49', '#86b35a'], h); } break; }
+      case 'deep': case 'ocean': case 'shelf': case 'kelp': water = true; break;
+      case 'reef': water = true; if (n > 0.6) col = pick(B.bright, h); break;
+      case 'ice': lvl = Math.max(lvl, 0) + (n > 0.62 ? 1 : 0); break;
+      case 'lake': { const gx = ((Math.floor(px + pz * 0.3) % 11) + 11) % 11, gz = ((Math.floor(pz - px * 0.3) % 11) + 11) % 11; if (!(gx < 6 && gz < 7 && n > 0.25)) { water = true; wl = Math.max(lvl, 1); lvl = wl - 4; col = pick(['#6a5a3c', '#5f5035', '#74633f'], h); } else if (gx === 2) col = '#8a6a48'; break; }
+      case 'swamp': if (fbm(x * R * 0.22 + 3, y * R * 0.22, z * R * 0.22) < 0.44) { water = true; wl = Math.max(lvl, 1); lvl = wl - 2; col = pick(['#4a3f2c', '#544733'], h); } break;
+      case 'creek': { const rv = Math.abs(fbm(x * R * 0.06 + 7, y * R * 0.06, z * R * 0.06) - 0.5); if (rv < 0.045) { water = true; wl = Math.max(lvl, 1); lvl = wl - 3; col = pick(['#8a7a5a', '#7a6c50'], h); } else if (rv < 0.065) col = '#c2a878'; break; }
+      case 'desert': case 'savanna': case 'grassland': case 'tundra': if (lvl < 4 && n > 0.66) lvl += 1; if (id === 'savanna' && n < 0.33) col = '#b98a4c'; break;
+      case 'woodland': case 'taiga': case 'eucalypt': case 'rainforest': if (lvl < 4 && n > 0.64) lvl += 1; break;
     }
-    if (water) lvl = DEPTH[id];
-    return { b, lvl, col, water, wcol };
+    if (water) wcol = pick(B.water, h);
+    return { b, lvl, col, water, wcol, wl };
   };
-  return { R, shard, centers, biomeAt, surf };
+  return { R, shard, biomeAt, surf };
 }
 
 // The ground and the water surface as cubes, in six chunks (one per side of the cube round the planet) so the far side can be skipped.
@@ -307,12 +317,13 @@ const chunkOf = (x, y, z) => {
   const p = [x, y, z], ab = p.map(Math.abs), a = ab[0] >= ab[1] && ab[0] >= ab[2] ? 0 : ab[1] >= ab[2] ? 1 : 2, o = [0, 1, 2].filter((k) => k !== a);
   return a * 8 + (p[a] >= 0 ? 0 : 4) + (p[o[0]] >= 0 ? 0 : 2) + (p[o[1]] >= 0 ? 0 : 1);
 };
+const terrainCache = new Map();
 function buildTerrain(W) {
-  const R = W.R, Rmax = R + 3, Rmin = R - 10.5, M = Math.ceil(Rmax) + 2, N = 2 * M + 1;
-  const grid = new Uint16Array(N * N * N), sAt = new Float32Array(N * N * N);   // grid: colour + 1; water cells: colour + 1 + 32768
+  const R = W.R, Rmax = R + 15, Rmin = R - 14.5, M = Math.ceil(Rmax) + 2, N = 2 * M + 1;
+  const grid = new Uint8Array(N * N * N);   // grid: colour + 1; water cells: colour + 1 + 128
   const pal = [], palIx = new Map(); const ix = (hex) => { if (!palIx.has(hex)) { palIx.set(hex, pal.length); pal.push(hex); } return palIx.get(hex); };
   const id = (x, y, z) => ((x + M) * N + (y + M)) * N + (z + M);
-  const cache = new Map(); const WTR = 32768;
+  const cache = new Map(); const WTR = 128;
   for (let x = -M; x <= M; x++) for (let y = -M; y <= M; y++) {
     const rr = x * x + y * y; if (rr > Rmax * Rmax) continue;
     const zo = Math.floor(Math.sqrt(Rmax * Rmax - rr)) + 1, zi = rr < Rmin * Rmin ? Math.max(0, Math.ceil(Math.sqrt(Rmin * Rmin - rr)) - 1) : 0;
@@ -323,10 +334,11 @@ function buildTerrain(W) {
       const top = R + s.lvl;
       if (d <= top + 0.5 && d > Rmin) {      // solid down to the inner shell, so steep shores and cliffs have walls
         const depth = top + 0.5 - d;
-        grid[id(x, y, z)] = ix(depth < 1 ? s.col : s.water ? '#c9b47f' : depth < 2 ? SOIL[0] : SOIL[1]) + 1; sAt[id(x, y, z)] = top;
-      } else if (s.water && d > top + 0.5 && d <= R - 0.5 && d > R - 1.5) { grid[id(x, y, z)] = ix(s.wcol) + 1 + WTR; sAt[id(x, y, z)] = R - 1; }
+        grid[id(x, y, z)] = ix(depth < 1 ? s.col : s.water ? '#c9b47f' : depth < 2 ? SOIL[0] : SOIL[1]) + 1;
+      } else if (s.water && s.wl > 0 && d > top + 0.5 && d <= R + s.wl - 0.5) grid[id(x, y, z)] = ix(s.wcol) + 1 + WTR;
     }
   }
+  if (pal.length >= WTR - 1) console.warn('[planet] too many terrain colours', pal.length);
   const cols = pal.map((h) => C(h));
   const ground = CHUNK_N.map(() => new GeoBuilder()), water = CHUNK_N.map(() => new GeoBuilder()), tmp = new THREE.Color();
   // ground: visible faces are collected, then greedy-meshed per chunk and colour (the per-cube shade is drawn by the shader)
@@ -344,7 +356,7 @@ function buildTerrain(W) {
   greedyFaces(gf, (f, c0, du, dv, k) => ground[k >> 10].quad(f, c0, du, dv, 1, [0, 0, 0], cols[(k & 1023) - 1], 0));
   for (let x = -M + 1; x < M; x++) for (let y = -M + 1; y < M; y++) for (let z = -M + 1; z < M; z++) {
     const k = id(x, y, z), g = grid[k]; if (g <= WTR) continue;
-    const wet = g > WTR, top = sAt[k], ch = chunkOf(x, y, z);
+    const wet = g > WTR, ch = chunkOf(x, y, z);
     const h = hash(x, y * 1.7, z + 0.3), h2 = hash(z * 3.1, x, y + 9.2);
     tmp.copy(cols[(wet ? g - WTR : g) - 1]).multiplyScalar(1 + (h - 0.5) * (wet ? 0.08 : 0.17)); tmp.r *= 1 + (h2 - 0.5) * 0.05; tmp.b *= 1 - (h2 - 0.5) * 0.05;
     for (let f = 0; f < 6; f++) {
@@ -373,7 +385,7 @@ function waterMat() {
         float wv = ${WAVES.map((w, i) => `${w[0]} * sin(a${i})`).join(' + ')};
         transformed += rad * wv; vWave = wv;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWave;')
-      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.97, 1.0), smoothstep(0.14, 0.3, vWave) * 0.55);');
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.97, 1.0), smoothstep(0.2, 0.3, vWave) * 0.25);');
     void sum;
   };
   return m;
@@ -423,11 +435,11 @@ scene.add(atmo);
 const state = { total: 0, shard: 0, follow: true, built: null, selected: null, sim: null };
 const SOIL = ['#8a6a48', '#74583b', '#5f4630'];
 const speciesGeo = ANIMALS.map(speciesGeometry);
-const animalMat = voxelMat(), propMat = voxelMat(), terrainMat = voxelMat({ roughness: 0.9 }, 0.9), wMat = waterMat();
+const animalMat = voxelMat(), propMat = voxelMat(), terrainMat = voxelMat({ roughness: 0.9 }, 0.9), wMat = waterMat(), oceanMat = waterMat(); oceanMat.opacity = 1; oceanMat.roughness = 0.3;
 // one instanced mesh per animal per frame (rest + walk frames); filled every frame with the animals that can be seen
 const instOf = (geo) => { const m = new THREE.InstancedMesh(geo, animalMat, CAP); m.castShadow = true; m.receiveShadow = true; m.count = 0; m.frustumCulled = false; world.add(m); return m; };
 const meshes = speciesGeo.map((G) => G.frames.map(instOf)), meshesLo = speciesGeo.map((G) => G.lo.map(instOf));     // full detail and half detail (far away)
-const PROP_KINDS = ['acacia', 'mound', 'rock', 'oak', 'jungle', 'fern', 'gum', 'papyrus', 'reed', 'kelp', 'coral', 'weed'];
+const PROP_KINDS = ['acacia', 'mound', 'rock', 'oak', 'jungle', 'fern', 'gum', 'papyrus', 'reed', 'kelp', 'coral', 'weed', 'pine', 'bush'];
 // scenery is drawn bigger (1.6x as many cubes per side), never with bigger cubes
 function enlarge(cells, k) {
   const has = new Map(cells.map((v) => [v.x + ',' + v.y + ',' + v.z, v])), out = [];
@@ -435,9 +447,9 @@ function enlarge(cells, k) {
   for (let x = Math.floor(mn[0] * k); x < (mx[0] + 1) * k; x++) for (let y = Math.floor(mn[1] * k); y < (mx[1] + 1) * k; y++) for (let z = Math.floor(mn[2] * k); z < (mx[2] + 1) * k; z++) { const v = has.get(Math.floor(x / k) + ',' + Math.floor(y / k) + ',' + Math.floor(z / k)); if (v) out.push({ x, y, z, c: v.c }); }
   return out;
 }
-const propVariants = Object.fromEntries(PROP_KINDS.map((k) => [k, [0, 1, 2].map((s) => cellsToGeo(enlarge(propCells(k, s * 31 + k.length), 1.6), CUBE))]));
-const propVariantsLo = Object.fromEntries(PROP_KINDS.map((k) => [k, [0, 1, 2].map((s) => cellsToGeo(halfCells(enlarge(propCells(k, s * 31 + k.length), 1.6)), CUBE * 2))]));
-let chunkMeshes = [], cloudMesh = null;   // chunkMeshes: { mesh, n } (n = chunk normal, planet space) for culling
+const propVariants = Object.fromEntries(PROP_KINDS.map((k) => [k, [0, 1, 2].map((s) => cellsToGeo(enlarge(propCells(k, s * 31 + k.length), 1.6), PROP_CUBE))]));
+const propVariantsLo = Object.fromEntries(PROP_KINDS.map((k) => [k, [0, 1, 2].map((s) => cellsToGeo(halfCells(enlarge(propCells(k, s * 31 + k.length), 1.6)), PROP_CUBE * 2))]));
+let chunkMeshes = [], cloudMesh = null, oceanMesh = null; const oceanCache = new Map();   // chunkMeshes: { mesh, n } (n = chunk normal, planet space) for culling
 const cloudGeo = cellsToGeo((() => { const cs = [], r = rngOf(3); for (let k = 0; k < 4; k++) { const cx = (r() - 0.5) * 22, cz = (r() - 0.5) * 8, rx = 6 + r() * 5, ry = 3 + r() * 2; for (let x = -12; x <= 12; x++) for (let y = 0; y <= 5; y++) for (let z = -6; z <= 6; z++) if (((x - cx) / rx) ** 2 + ((y - 1) / ry) ** 2 + ((z - cz) / 5) ** 2 <= 1) cs.push({ x, y, z, c: y < 2 ? '#e4edf5' : '#ffffff' }); } return cs; })(), 0.5);
 const cloudMat = voxelMat({ transparent: true, opacity: 0.92 });
 
@@ -456,23 +468,29 @@ function shardPlayers(shard, total) {
 
 // ================================================================ roaming: every animal wanders inside its own habitat
 // valid ground for an animal: its own biome, and dry land (land) or water (under, float)
-function validFor(W, S, b, x, y, z) { const s = W.surf(x, y, z); return s.b === b && (S.medium === 'land' ? !s.water : s.water); }
+// ... and inside one of its real home regions (SPECIES home: [lat, lon, radius in degrees])
+const homesOf = (S) => S._homes || (S._homes = S.home.map(([la, lo, rad]) => ({ v: toDir(la, lo), c: Math.cos(rad * Math.PI / 180), rad: rad * Math.PI / 180 })));
+const inHome = (S, x, y, z) => homesOf(S).some((h) => h.v.x * x + h.v.y * y + h.v.z * z > h.c);
+function validFor(W, S, b, x, y, z) { const s = W.surf(x, y, z); return s.b === b && (S.medium === 'land' ? !s.water : s.water) && inHome(S, x, y, z); }
+const nearestHome = (S, dir) => homesOf(S).reduce((a, h) => (h.v.dot(dir) > a.v.dot(dir) ? h : a));
 function makeEntity(W, p, born) {
   const A = ANIMALS[p.s], S = SPECIES[A.id], b = BIOME_IDS.indexOf(S.biome), r = rngOf(p.g * 7 + W.shard * 131 + 3), v = new THREE.Vector3();
   let dir = null;
-  // spawn point: random spots near the habitat's centre until one is valid ground
-  for (let i = 0; i < 600 && !dir; i++) {
-    const c = W.centers[b], spread = 0.25 + i / 600 * 0.9;
+  // spawn point: random spots inside a home region (bigger regions get more animals) until one is valid ground
+  const hs = homesOf(S), wsum = hs.reduce((t, h) => t + h.rad * h.rad, 0);
+  for (let i = 0; i < 900 && !dir; i++) {
+    let pk = r() * wsum, H = hs[0]; for (const h of hs) { if ((pk -= h.rad * h.rad) < 0) { H = h; break; } }
+    const c = H.v, spread = H.rad * 1.1;
     v.set(c.x + (r() - 0.5) * 2 * spread, c.y + (r() - 0.5) * 2 * spread, c.z + (r() - 0.5) * 2 * spread).normalize();
     if (validFor(W, S, b, v.x, v.y, v.z)) dir = v.clone();
   }
-  if (!dir) dir = W.centers[b].clone();
+  if (!dir) { dir = hs[0].v.clone(); console.warn('[planet] no valid spawn for', A.id); }
   const t = new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5); const head = t.sub(dir.clone().multiplyScalar(t.dot(dir))).normalize();
   return { g: p.g, s: p.s, S, b, dir, head, h: groundR(W, S, dir, 0), mode: r() < 0.5 ? 'walk' : 'idle', timer: 1 + r() * 4, chk: 0, turn: 0, ph: r() * 4, rnd: r, born, out: 0 };
 }
 function groundR(W, S, dir, t) {
   const s = W.surf(dir.x, dir.y, dir.z), R = W.R;
-  if (S.medium === 'float') return R - 0.5 + waveAt(dir.x * (R - 0.5), dir.y * (R - 0.5), dir.z * (R - 0.5), t);
+  if (S.medium === 'float') return R + s.wl - 0.5 + waveAt(dir.x * (R - 0.5), dir.y * (R - 0.5), dir.z * (R - 0.5), t);
   return R + s.lvl + 0.5;
 }
 const _v = new THREE.Vector3(), _ax = new THREE.Vector3();
@@ -496,7 +514,7 @@ function stepEntity(e, W, dt, now) {
       // edge ahead: turn on the spot (smoothly), and if stuck for a while walk slowly back toward home
       e.head.applyAxisAngle(e.dir, e.spin * dt);
       e.ph += 0.5 * dt;
-      if (e.blocked > 12) { e.dir.addScaledVector(_ax.copy(W.centers[e.b]).sub(e.dir), 0.25 * dt).normalize(); e.head.sub(_ax.copy(e.dir).multiplyScalar(e.head.dot(e.dir))).normalize(); }
+      if (e.blocked > 12) { e.dir.addScaledVector(_ax.copy(nearestHome(S, e.dir).v).sub(e.dir), 0.25 * dt).normalize(); e.head.sub(_ax.copy(e.dir).multiplyScalar(e.head.dot(e.dir))).normalize(); }
     } else {
       e.head.applyAxisAngle(e.dir, e.turn * dt);
       e.dir.addScaledVector(e.head, S.speed * dt / R).normalize();
@@ -522,8 +540,8 @@ function entityMatrix(e, now, out) {
 function buildShard(shard, total, R) {
   const t0 = performance.now();
   const W = makeWorld(shard, R);
-  chunkMeshes.forEach(({ mesh }) => { world.remove(mesh); if (!mesh.isInstancedMesh) mesh.geometry.dispose(); }); chunkMeshes = [];
-  const T = buildTerrain(W);
+  chunkMeshes.forEach(({ mesh }) => { world.remove(mesh); }); chunkMeshes = [];
+  const T = terrainCache.get(R) || buildTerrain(W); terrainCache.set(R, T);     // the same Earth on every shard: build it once
   T.ground.forEach((g, i) => { const m = new THREE.Mesh(g, terrainMat); m.castShadow = true; m.receiveShadow = true; world.add(m); chunkMeshes.push({ mesh: m, n: CHUNK_N[i] }); });
   T.water.forEach((g, i) => { if (!g.index.count) return; const m = new THREE.Mesh(g, wMat); m.receiveShadow = true; m.renderOrder = 3; world.add(m); chunkMeshes.push({ mesh: m, n: CHUNK_N[i] }); });
   // props: on land, or on the bottom under the water; grouped by chunk so the far side is skipped
@@ -542,10 +560,24 @@ function buildShard(shard, total, R) {
     const m = new THREE.InstancedMesh(propVariants[kind][+gi], propMat, mats.length);
     mats.forEach((M, i) => m.setMatrixAt(i, M)); m.castShadow = true; m.receiveShadow = true; world.add(m); chunkMeshes.push({ mesh: m, n: CHUNK_N[+ch], hi: propVariants[kind][+gi], lo: propVariantsLo[kind][+gi] });
   }
+  // the sea: one smooth ball at sea level (voxel sea water read as stripes from orbit); colour and see-through per biome
+  if (oceanMesh) world.remove(oceanMesh);
+  oceanMesh = oceanCache.get(R);
+  if (!oceanMesh) {
+    const g = new THREE.SphereGeometry(R - 0.15, 360, 180), P = g.attributes.position, C = new Float32Array(P.count * 4), c = new THREE.Color();
+    for (let i = 0; i < P.count; i++) {
+      v.fromBufferAttribute(P, i).normalize(); const sf = W.surf(v.x, v.y, v.z), id = BIOME_IDS[sf.b];
+      c.set(sf.water && sf.wl === 0 ? sf.wcol : '#2c6aa8');
+      C.set([c.r, c.g, c.b, id === 'deep' ? 0.97 : id === 'ocean' ? 0.92 : id === 'shelf' ? 0.72 : 0.58], i * 4);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(C, 4));
+    oceanMesh = new THREE.Mesh(g, oceanMat); oceanMesh.receiveShadow = true; oceanMesh.renderOrder = 3; oceanCache.set(R, oceanMesh);
+  }
+  world.add(oceanMesh);
   // clouds drifting round the planet
   if (cloudMesh) world.remove(cloudMesh);
-  const nc = 6 + Math.floor(R / 14); cloudMesh = new THREE.InstancedMesh(cloudGeo, cloudMat, nc); cloudMesh.castShadow = true; cloudMesh.frustumCulled = false;
-  const cr = rngOf(shard + 99); for (let i = 0; i < nc; i++) cloudMesh.setMatrixAt(i, frameAt(new THREE.Vector3(cr() - 0.5, cr() - 0.5, cr() - 0.5).normalize(), cr() * 6.28, R + 16 + cr() * 8));
+  const nc = 4 + Math.floor(R / 20); cloudMesh = new THREE.InstancedMesh(cloudGeo, cloudMat, nc); cloudMesh.castShadow = true; cloudMesh.frustumCulled = false;
+  const cr = rngOf(shard + 99); for (let i = 0; i < nc; i++) cloudMesh.setMatrixAt(i, frameAt(new THREE.Vector3(cr() - 0.5, cr() - 0.5, cr() - 0.5).normalize(), cr() * 6.28, R + 24 + cr() * 8));
   world.add(cloudMesh);
   atmo.scale.setScalar(R * 1.16);
   sun.shadow.camera.left = sun.shadow.camera.bottom = -R * 1.35; sun.shadow.camera.right = sun.shadow.camera.top = R * 1.35; sun.shadow.camera.near = 1; sun.shadow.camera.far = R * 6; sun.shadow.camera.updateProjectionMatrix();
@@ -618,7 +650,7 @@ function stepAnimals(now, dt) {
 }
 
 // ================================================================ the selection pin (the kit's map pin, in UI yellow)
-const pin = new THREE.Mesh(cellsToGeo((() => { const cs = []; for (let y = 0; y < 12; y++) { const w = y < 5 ? Math.floor(y / 2) : 3; for (let x = -w; x <= w; x++) for (let z = -1; z <= 1; z++) if (y < 5 || Math.abs(x) + (y > 9 ? y - 9 : 0) <= 3) cs.push({ x, y, z, c: y >= 6 && y <= 8 && Math.abs(x) <= 1 ? '#fff6e6' : '#ffd23f' }); } return cs; })(), 0.22), voxelMat({ emissive: '#ffb000', emissiveIntensity: 0.25 }));
+const pin = new THREE.Mesh(cellsToGeo((() => { const cs = []; for (let y = 0; y < 12; y++) { const w = y < 5 ? Math.floor(y / 2) : 3; for (let x = -w; x <= w; x++) for (let z = -1; z <= 1; z++) if (y < 5 || Math.abs(x) + (y > 9 ? y - 9 : 0) <= 3) cs.push({ x, y, z, c: y >= 6 && y <= 8 && Math.abs(x) <= 1 ? '#fff6e6' : '#ffd23f' }); } return cs; })(), 0.1), voxelMat({ emissive: '#ffb000', emissiveIntensity: 0.25 }));
 pin.visible = false; world.add(pin);
 
 // ================================================================ the other shards in the sky (small planets)
@@ -663,7 +695,7 @@ function select(p, quiet) {
   if (!quiet) $('card').style.display = 'block';
   $('card').innerHTML = `<button class="x" id="card-x">×</button>
     <div class="pl">PLAYER #${pad4(p.g)}</div><div class="sp">${A.name}</div>
-    <div class="meta">Class: <b>${S.cls}</b> · Zone: ${B.name} · Ep ${S.ep}</div>
+    <div class="meta">Class: <b>${S.cls}</b> · Zone: ${S.zone || B.name} · Ep ${S.ep}</div>
     <div class="stats">${S.stats.map((v, i) => `<div class="st"><span>${STAT_NAMES[i]}</span><i><b style="width:${v}%"></b></i><em>${v}</em></div>`).join('')}</div>
     <div class="stars">${'★'.repeat(S.stars)}${'☆'.repeat(5 - S.stars)}</div>
     <div class="line">${S.line}</div>
@@ -677,10 +709,10 @@ let fly = null;
 // focus: turn the planet so the animal stands on top, then bring the camera to a three-quarter view of it
 const Y = new THREE.Vector3(0, 1, 0);
 function flyTo(up, focusH, size, under) {
-  const az = Math.atan2(camera.position.x, camera.position.z), d = Math.max(30, size * 4.2), lift = under ? 0.85 : 0.45;
+  const az = Math.atan2(camera.position.x, camera.position.z), d = Math.max(9, size * 5), lift = under ? 0.85 : 0.45;
   const g1 = new THREE.Vector3(0, focusH, 0), c1 = g1.clone().add(new THREE.Vector3(Math.sin(az) * d * 0.9, d * lift, Math.cos(az) * d * 0.9));
   fly = { q0: world.quaternion.clone(), q1: new THREE.Quaternion().setFromUnitVectors(up, Y), c0: camera.position.clone(), c1, g0: controls.target.clone(), g1, t0: performance.now() / 1000 };
-  controls.autoRotate = false; controls.minDistance = 8;
+  controls.autoRotate = false; controls.minDistance = 3;
 }
 // new spawn: turn the planet so it faces the camera (no zoom)
 function turnTo(dir) { const want = camera.position.clone().normalize().add(new THREE.Vector3(0, 0.2, 0)).normalize(); fly = { q0: world.quaternion.clone(), q1: new THREE.Quaternion().setFromUnitVectors(dir, want), c0: camera.position.clone(), c1: camera.position.clone(), g0: controls.target.clone(), g1: controls.target.clone(), t0: performance.now() / 1000 }; }
@@ -855,7 +887,7 @@ function frame(ts) {
   moonGroup.children.forEach((m, i) => { m.rotation.y = now * 0.05 + i; });
   stepAnimals(now, dt);
   const se = state.selectedEnt;
-  if (se && pin.visible) { pin.position.copy(se.dir).multiplyScalar(se.h + speciesGeo[se.s].height + 1 + Math.sin(now * 3) * 0.5); pin.quaternion.setFromUnitVectors(Y, se.dir); pin.rotateY(now * 1.5); }
+  if (se && pin.visible) { pin.position.copy(se.dir).multiplyScalar(se.h + speciesGeo[se.s].height + 0.5 + Math.sin(now * 3) * 0.2); pin.quaternion.setFromUnitVectors(Y, se.dir); pin.rotateY(now * 1.5); }
   // follow the selected animal as it roams: keep it on top of the planet and the camera on it
   if (se && !fly) {
     const wd = se.dir.clone().applyQuaternion(world.quaternion), dq = new THREE.Quaternion().setFromUnitVectors(wd, Y);
