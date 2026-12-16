@@ -52,6 +52,16 @@ jobs:
       - name: Deploy to GitHub Pages
         if: github.event_name != 'schedule' || steps.count.outputs.changed == 'true'
         id: deployment
+        continue-on-error: true   # GitHub sometimes can't see a just-uploaded artifact yet; the retry below handles it
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - name: Deploy to GitHub Pages (retry)
+        if: steps.deployment.outcome == 'failure'
+        id: deployment2
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
