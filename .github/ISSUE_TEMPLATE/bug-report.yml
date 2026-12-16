@@ -1,0 +1,35 @@
+name: Bug report
+description: Something on the Subscriber Planet looks or works wrong.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting! Every bug report helps the server run smoother (the animals are not bugs, even the platypus)."
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What did you see, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: What were you doing just before? (clicked an animal, zoomed in, changed shard...)
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options: [Computer, Phone, Tablet]
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: Chrome, Safari, Edge, Firefox...
+  - type: textarea
+    id: shot
+    attributes:
+      label: Screenshot
+      description: Optional. Drag an image in here.

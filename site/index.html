@@ -93,6 +93,8 @@
   body.still #fps { display: none; }
   body.still #dev, body.still #log { display: none; }
   #rostertoggle { display: none; }
+  #bug { display: inline-block; margin-top: 8px; font-size: 11px; letter-spacing: 0.12em; color: var(--letter); opacity: 0.7; text-decoration: none; }
+  #bug:hover { opacity: 1; text-decoration: underline; }
   #app canvas { touch-action: none; }
   /* phones: compact HUD on top, full-width subscribe button, roster and player card as sheets above it */
   @media (max-width: 760px), (max-height: 520px) {
@@ -144,6 +146,7 @@
   <div class="bar"><div id="cap-fill"></div></div>
   <div id="cap-text"></div>
   <div id="next-sub"></div>
+  <a id="bug" href="https://github.com/Gamesareus/EarthsServer/issues/new?template=bug-report.yml" target="_blank" rel="noopener">🐞 REPORT A BUG</a>
 </div>
 <div id="rosterbox" class="panel">
   <div class="h"><span>ANIMAL</span><span>SHARD</span><span>SERVER</span></div>
