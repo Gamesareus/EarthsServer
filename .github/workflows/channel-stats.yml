@@ -1,9 +1,9 @@
-# Once a day: saves this channel's public video counts, recent comments (no names) and the week's breakout animal Shorts for the growth team.
+# Once a day (early, because GitHub often starts scheduled jobs hours late): saves this channel's public video counts, recent comments (no names) and the week's breakout animal Shorts for the growth team.
 # Output goes to the channel-data branch (one commit, replaced each day), so main and the site are not touched.
 name: Channel stats
 on:
   schedule:
-    - cron: '17 10 * * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 permissions:
   contents: write
