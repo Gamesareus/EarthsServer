@@ -43,6 +43,13 @@ history.days[now.slice(0, 10)] = { ...channel, videos: Object.fromEntries(videos
 write('history.json', history);
 console.log(`own channel: ${channel.subscribers} subscribers, ${videos.length} public videos`);
 
+// Latest viewer comments, without names: which video, what was said, whether it has a reply.
+try {
+  const r = await api('commentThreads', { part: 'snippet', allThreadsRelatedToChannelId: CHANNEL, order: 'time', textFormat: 'plainText', maxResults: 50 });
+  write('comments.json', { updated: now, comments: r.items.map(({ snippet: s }) => ({ video: s.videoId, at: s.topLevelComment.snippet.publishedAt, text: s.topLevelComment.snippet.textDisplay, replies: s.totalReplyCount, byChannel: s.topLevelComment.snippet.authorChannelId?.value === CHANNEL })) });
+  console.log(`comments: ${r.items.length}`);
+} catch (e) { console.error(`comments failed: ${e.message}`); }
+
 // Outliers: Shorts-length videos from the last 7 days, ranked by views against the size of the channel that posted them.
 const after = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 19) + 'Z';
 const found = new Map();

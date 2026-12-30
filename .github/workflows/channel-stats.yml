@@ -32,13 +32,13 @@ jobs:
           node tools/channel-stats.mjs "$RUNNER_TEMP/data"
       - name: Show (test run)
         if: github.ref != 'refs/heads/main'
-        run: cat "$RUNNER_TEMP/data/latest.json" "$RUNNER_TEMP/data/trends.json"
+        run: cat "$RUNNER_TEMP/data/latest.json" "$RUNNER_TEMP/data/comments.json"
       - name: Save to the channel-data branch
         if: github.ref == 'refs/heads/main'
         run: |
           cd "$RUNNER_TEMP/data"
           git init -q -b channel-data
           git config user.name "planet-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add history.json latest.json trends.json; git commit -qm "Channel stats $(date -u +%F)"
+          git add *.json; git commit -qm "Channel stats $(date -u +%F)"
           git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
             push -qf https://github.com/${{ github.repository }}.git channel-data
