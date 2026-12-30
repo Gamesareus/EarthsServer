@@ -1,12 +1,10 @@
-# Once a day: saves this channel's public video counts and the week's breakout animal Shorts for the growth team.
+# Once a day: saves this channel's public video counts, recent comments (no names) and the week's breakout animal Shorts for the growth team.
 # Output goes to the channel-data branch (one commit, replaced each day), so main and the site are not touched.
 name: Channel stats
 on:
   schedule:
     - cron: '17 10 * * *'
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-lrnkn2]
 permissions:
   contents: write
 concurrency:
@@ -30,11 +28,7 @@ jobs:
             echo "channel-data exists but could not be read; stopping so its history is not replaced"; exit 1
           fi
           node tools/channel-stats.mjs "$RUNNER_TEMP/data"
-      - name: Show (test run)
-        if: github.ref != 'refs/heads/main'
-        run: cat "$RUNNER_TEMP/data/latest.json" "$RUNNER_TEMP/data/comments.json"
       - name: Save to the channel-data branch
-        if: github.ref == 'refs/heads/main'
         run: |
           cd "$RUNNER_TEMP/data"
           git init -q -b channel-data
