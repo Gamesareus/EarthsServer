@@ -1,0 +1,44 @@
+# Once a day: saves this channel's public video counts and the week's breakout animal Shorts for the growth team.
+# Output goes to the channel-data branch (one commit, replaced each day), so main and the site are not touched.
+name: Channel stats
+on:
+  schedule:
+    - cron: '17 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-lrnkn2]
+permissions:
+  contents: write
+concurrency:
+  group: channel-stats
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/data"
+          if git fetch --depth 1 origin channel-data; then
+            git show FETCH_HEAD:history.json > "$RUNNER_TEMP/data/history.json"
+          elif git ls-remote --exit-code origin refs/heads/channel-data; then
+            echo "channel-data exists but could not be read; stopping so its history is not replaced"; exit 1
+          fi
+          node tools/channel-stats.mjs "$RUNNER_TEMP/data"
+      - name: Show (test run)
+        if: github.ref != 'refs/heads/main'
+        run: cat "$RUNNER_TEMP/data/latest.json" "$RUNNER_TEMP/data/trends.json"
+      - name: Save to the channel-data branch
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd "$RUNNER_TEMP/data"
+          git init -q -b channel-data
+          git config user.name "planet-bot"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json latest.json trends.json; git commit -qm "Channel stats $(date -u +%F)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' '${{ github.token }}' | base64 -w0)" \
+            push -qf https://github.com/${{ github.repository }}.git channel-data
