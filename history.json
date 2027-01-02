@@ -1,0 +1,808 @@
+{
+ "days": {
+  "2026-12-30": {
+   "subscribers": 20,
+   "views": 6638,
+   "videos": {
+    "IhQD_HytTFw": [
+     2,
+     0,
+     0
+    ],
+    "qYpcpIX-qKA": [
+     89,
+     1,
+     0
+    ],
+    "riAntPKtYyg": [
+     103,
+     2,
+     0
+    ],
+    "JVLIZRXw-4E": [
+     4,
+     0,
+     0
+    ],
+    "iwCIQQacgW8": [
+     34,
+     0,
+     0
+    ],
+    "bYDyZTTRdDo": [
+     48,
+     1,
+     0
+    ],
+    "oJqnBPAL2UI": [
+     21,
+     1,
+     0
+    ],
+    "tYFttmwK0xQ": [
+     48,
+     0,
+     0
+    ],
+    "Vs-LUGsVy-4": [
+     619,
+     14,
+     0
+    ],
+    "x-efPGDN_gI": [
+     50,
+     0,
+     0
+    ],
+    "HX2gSiXdF0w": [
+     2,
+     0,
+     0
+    ],
+    "6uxrzIhJrVE": [
+     201,
+     2,
+     2
+    ],
+    "xA75iJroDas": [
+     91,
+     0,
+     0
+    ],
+    "OfETUux-d4o": [
+     10,
+     0,
+     0
+    ],
+    "bqM9UY4TEM0": [
+     677,
+     4,
+     0
+    ],
+    "M60IgFvog4c": [
+     43,
+     0,
+     0
+    ],
+    "2tWoJUwjotg": [
+     2,
+     1,
+     0
+    ],
+    "dfHDblMURso": [
+     57,
+     0,
+     0
+    ],
+    "zbjlBVMVWKc": [
+     478,
+     3,
+     0
+    ],
+    "Sfclh4v6yOo": [
+     727,
+     4,
+     0
+    ],
+    "BEFAMkGqkNc": [
+     42,
+     0,
+     0
+    ],
+    "vTj5pSLZkew": [
+     13,
+     0,
+     1
+    ],
+    "oNFP5BJDetc": [
+     61,
+     0,
+     0
+    ],
+    "yuHxJWX6GPg": [
+     53,
+     1,
+     0
+    ],
+    "_m58Llddl2s": [
+     1044,
+     9,
+     2
+    ],
+    "MbHXIi_VQDY": [
+     36,
+     0,
+     1
+    ],
+    "1b2Jqli52Zk": [
+     1007,
+     6,
+     0
+    ],
+    "Qj4_OymFLqc": [
+     771,
+     4,
+     0
+    ],
+    "3PqQ3BUJ4bE": [
+     97,
+     2,
+     0
+    ],
+    "9bQOrUYeUoY": [
+     37,
+     4,
+     0
+    ],
+    "UV-2WwqZLCY": [
+     80,
+     2,
+     0
+    ],
+    "mg5WC5rVnUU": [
+     32,
+     1,
+     0
+    ],
+    "m3kT2AypbXg": [
+     10,
+     3,
+     1
+    ],
+    "xgGb-esMu6g": [
+     4,
+     2,
+     0
+    ],
+    "TReNs4W-8Sc": [
+     15,
+     3,
+     1
+    ],
+    "UyWI5PY3mHU": [
+     32,
+     13,
+     3
+    ]
+   }
+  },
+  "2026-12-31": {
+   "subscribers": 20,
+   "views": 6756,
+   "videos": {
+    "YJzmrZJyhn0": [
+     36,
+     1,
+     1
+    ],
+    "MG7z7WVM3wo": [
+     14,
+     0,
+     0
+    ],
+    "IhQD_HytTFw": [
+     6,
+     0,
+     0
+    ],
+    "qYpcpIX-qKA": [
+     127,
+     2,
+     1
+    ],
+    "riAntPKtYyg": [
+     112,
+     4,
+     0
+    ],
+    "JVLIZRXw-4E": [
+     5,
+     0,
+     0
+    ],
+    "iwCIQQacgW8": [
+     37,
+     0,
+     0
+    ],
+    "bYDyZTTRdDo": [
+     54,
+     1,
+     0
+    ],
+    "oJqnBPAL2UI": [
+     22,
+     1,
+     0
+    ],
+    "tYFttmwK0xQ": [
+     48,
+     0,
+     0
+    ],
+    "Vs-LUGsVy-4": [
+     619,
+     14,
+     0
+    ],
+    "x-efPGDN_gI": [
+     50,
+     0,
+     0
+    ],
+    "HX2gSiXdF0w": [
+     2,
+     0,
+     0
+    ],
+    "6uxrzIhJrVE": [
+     205,
+     2,
+     2
+    ],
+    "xA75iJroDas": [
+     91,
+     0,
+     0
+    ],
+    "OfETUux-d4o": [
+     11,
+     0,
+     0
+    ],
+    "bqM9UY4TEM0": [
+     677,
+     4,
+     0
+    ],
+    "M60IgFvog4c": [
+     43,
+     0,
+     0
+    ],
+    "2tWoJUwjotg": [
+     2,
+     1,
+     0
+    ],
+    "dfHDblMURso": [
+     57,
+     0,
+     0
+    ],
+    "zbjlBVMVWKc": [
+     478,
+     3,
+     0
+    ],
+    "Sfclh4v6yOo": [
+     729,
+     4,
+     0
+    ],
+    "BEFAMkGqkNc": [
+     42,
+     0,
+     0
+    ],
+    "vTj5pSLZkew": [
+     13,
+     0,
+     1
+    ],
+    "oNFP5BJDetc": [
+     61,
+     0,
+     0
+    ],
+    "yuHxJWX6GPg": [
+     53,
+     1,
+     0
+    ],
+    "_m58Llddl2s": [
+     1044,
+     9,
+     2
+    ],
+    "MbHXIi_VQDY": [
+     36,
+     0,
+     1
+    ],
+    "1b2Jqli52Zk": [
+     1007,
+     6,
+     0
+    ],
+    "Qj4_OymFLqc": [
+     772,
+     4,
+     0
+    ],
+    "3PqQ3BUJ4bE": [
+     97,
+     2,
+     0
+    ],
+    "9bQOrUYeUoY": [
+     37,
+     4,
+     0
+    ],
+    "UV-2WwqZLCY": [
+     80,
+     2,
+     0
+    ],
+    "mg5WC5rVnUU": [
+     32,
+     1,
+     0
+    ],
+    "m3kT2AypbXg": [
+     10,
+     3,
+     1
+    ],
+    "xgGb-esMu6g": [
+     4,
+     2,
+     0
+    ],
+    "TReNs4W-8Sc": [
+     15,
+     3,
+     1
+    ],
+    "UyWI5PY3mHU": [
+     32,
+     13,
+     3
+    ]
+   }
+  },
+  "2027-01-01": {
+   "subscribers": 20,
+   "views": 6839,
+   "videos": {
+    "2OpkvEaoFrM": [
+     5,
+     0,
+     0
+    ],
+    "eQKdFCHUIK0": [
+     38,
+     1,
+     0
+    ],
+    "YJzmrZJyhn0": [
+     39,
+     1,
+     1
+    ],
+    "MG7z7WVM3wo": [
+     21,
+     1,
+     0
+    ],
+    "IhQD_HytTFw": [
+     7,
+     0,
+     0
+    ],
+    "qYpcpIX-qKA": [
+     161,
+     2,
+     1
+    ],
+    "riAntPKtYyg": [
+     116,
+     4,
+     0
+    ],
+    "JVLIZRXw-4E": [
+     5,
+     0,
+     0
+    ],
+    "iwCIQQacgW8": [
+     37,
+     0,
+     0
+    ],
+    "bYDyZTTRdDo": [
+     55,
+     1,
+     0
+    ],
+    "oJqnBPAL2UI": [
+     22,
+     1,
+     0
+    ],
+    "tYFttmwK0xQ": [
+     48,
+     0,
+     0
+    ],
+    "Vs-LUGsVy-4": [
+     619,
+     14,
+     0
+    ],
+    "x-efPGDN_gI": [
+     50,
+     0,
+     0
+    ],
+    "HX2gSiXdF0w": [
+     2,
+     0,
+     0
+    ],
+    "6uxrzIhJrVE": [
+     205,
+     2,
+     2
+    ],
+    "xA75iJroDas": [
+     91,
+     0,
+     0
+    ],
+    "OfETUux-d4o": [
+     11,
+     0,
+     0
+    ],
+    "bqM9UY4TEM0": [
+     677,
+     4,
+     0
+    ],
+    "M60IgFvog4c": [
+     43,
+     0,
+     0
+    ],
+    "2tWoJUwjotg": [
+     3,
+     1,
+     0
+    ],
+    "dfHDblMURso": [
+     57,
+     0,
+     0
+    ],
+    "zbjlBVMVWKc": [
+     479,
+     3,
+     0
+    ],
+    "Sfclh4v6yOo": [
+     729,
+     4,
+     0
+    ],
+    "BEFAMkGqkNc": [
+     42,
+     0,
+     0
+    ],
+    "vTj5pSLZkew": [
+     13,
+     0,
+     1
+    ],
+    "oNFP5BJDetc": [
+     61,
+     0,
+     0
+    ],
+    "yuHxJWX6GPg": [
+     53,
+     1,
+     0
+    ],
+    "_m58Llddl2s": [
+     1044,
+     9,
+     2
+    ],
+    "MbHXIi_VQDY": [
+     36,
+     0,
+     1
+    ],
+    "1b2Jqli52Zk": [
+     1007,
+     6,
+     0
+    ],
+    "Qj4_OymFLqc": [
+     772,
+     4,
+     0
+    ],
+    "3PqQ3BUJ4bE": [
+     97,
+     2,
+     0
+    ],
+    "9bQOrUYeUoY": [
+     37,
+     4,
+     0
+    ],
+    "UV-2WwqZLCY": [
+     80,
+     2,
+     0
+    ],
+    "mg5WC5rVnUU": [
+     32,
+     1,
+     0
+    ],
+    "m3kT2AypbXg": [
+     10,
+     3,
+     1
+    ],
+    "xgGb-esMu6g": [
+     4,
+     2,
+     0
+    ],
+    "TReNs4W-8Sc": [
+     15,
+     3,
+     1
+    ],
+    "UyWI5PY3mHU": [
+     32,
+     13,
+     3
+    ]
+   }
+  },
+  "2027-01-02": {
+   "subscribers": 20,
+   "views": 6864,
+   "videos": {
+    "FpyPsWO1wXQ": [
+     9,
+     1,
+     0
+    ],
+    "eAkTbCycHIU": [
+     4,
+     0,
+     0
+    ],
+    "2OpkvEaoFrM": [
+     5,
+     0,
+     0
+    ],
+    "eQKdFCHUIK0": [
+     47,
+     1,
+     0
+    ],
+    "YJzmrZJyhn0": [
+     41,
+     1,
+     1
+    ],
+    "MG7z7WVM3wo": [
+     22,
+     1,
+     0
+    ],
+    "IhQD_HytTFw": [
+     7,
+     0,
+     0
+    ],
+    "qYpcpIX-qKA": [
+     161,
+     2,
+     1
+    ],
+    "riAntPKtYyg": [
+     116,
+     4,
+     0
+    ],
+    "JVLIZRXw-4E": [
+     5,
+     0,
+     0
+    ],
+    "iwCIQQacgW8": [
+     37,
+     0,
+     0
+    ],
+    "bYDyZTTRdDo": [
+     55,
+     1,
+     0
+    ],
+    "oJqnBPAL2UI": [
+     22,
+     1,
+     0
+    ],
+    "tYFttmwK0xQ": [
+     48,
+     0,
+     0
+    ],
+    "Vs-LUGsVy-4": [
+     621,
+     14,
+     0
+    ],
+    "x-efPGDN_gI": [
+     50,
+     0,
+     0
+    ],
+    "HX2gSiXdF0w": [
+     2,
+     0,
+     0
+    ],
+    "6uxrzIhJrVE": [
+     208,
+     2,
+     2
+    ],
+    "xA75iJroDas": [
+     93,
+     0,
+     0
+    ],
+    "OfETUux-d4o": [
+     11,
+     0,
+     0
+    ],
+    "bqM9UY4TEM0": [
+     677,
+     4,
+     0
+    ],
+    "M60IgFvog4c": [
+     43,
+     0,
+     0
+    ],
+    "2tWoJUwjotg": [
+     3,
+     1,
+     0
+    ],
+    "dfHDblMURso": [
+     57,
+     0,
+     0
+    ],
+    "zbjlBVMVWKc": [
+     479,
+     3,
+     0
+    ],
+    "Sfclh4v6yOo": [
+     729,
+     4,
+     0
+    ],
+    "BEFAMkGqkNc": [
+     42,
+     0,
+     0
+    ],
+    "vTj5pSLZkew": [
+     13,
+     0,
+     1
+    ],
+    "oNFP5BJDetc": [
+     61,
+     0,
+     0
+    ],
+    "yuHxJWX6GPg": [
+     53,
+     1,
+     0
+    ],
+    "_m58Llddl2s": [
+     1044,
+     9,
+     2
+    ],
+    "MbHXIi_VQDY": [
+     36,
+     0,
+     1
+    ],
+    "1b2Jqli52Zk": [
+     1007,
+     6,
+     0
+    ],
+    "Qj4_OymFLqc": [
+     772,
+     4,
+     0
+    ],
+    "3PqQ3BUJ4bE": [
+     97,
+     2,
+     0
+    ],
+    "9bQOrUYeUoY": [
+     37,
+     4,
+     0
+    ],
+    "UV-2WwqZLCY": [
+     80,
+     2,
+     0
+    ],
+    "mg5WC5rVnUU": [
+     32,
+     1,
+     0
+    ],
+    "m3kT2AypbXg": [
+     10,
+     3,
+     1
+    ],
+    "xgGb-esMu6g": [
+     4,
+     2,
+     0
+    ],
+    "TReNs4W-8Sc": [
+     15,
+     3,
+     1
+    ],
+    "UyWI5PY3mHU": [
+     32,
+     13,
+     3
+    ]
+   }
+  }
+ }
+}
